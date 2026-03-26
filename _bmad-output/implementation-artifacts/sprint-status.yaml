@@ -1,0 +1,96 @@
+# generated: 2026-03-26
+# last_updated: 2026-03-26
+# project: touristTrap
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+
+generated: 2026-03-26
+last_updated: 2026-03-29
+project: touristTrap
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+  # ── Epic 1: Scoring Engine ──────────────────────────────────────────────────
+  epic-1: in-progress
+  1-1-project-initialisation-and-type-foundation: done
+  1-2-scoring-engine: done
+  1-3-signal-extraction: backlog
+  1-4-reason-generation-and-unknown-logic: backlog
+  epic-1-retrospective: optional
+
+  # ── Epic 2: Map & Location ──────────────────────────────────────────────────
+  epic-2: backlog
+  2-1-location-permission-and-default-map: backlog
+  2-2-approximate-pin-rendering: backlog
+  2-3-scored-pin-states-and-map-decision-surface: backlog
+  2-4-cluster-interaction: backlog
+  epic-2-retrospective: optional
+
+  # ── Epic 3: Place Card & Search ─────────────────────────────────────────────
+  epic-3: backlog
+  3-1-place-card-core-verdict-display: backlog
+  3-2-time-contextual-verdict-and-signal-breakdown: backlog
+  3-3-navigate-from-go-place-card: backlog
+  3-4-search-by-name-or-category: backlog
+  3-5-unknown-place-card-and-confidence-indicator: backlog
+  epic-3-retrospective: optional
+
+  # ── Epic 4: Upgrade Resolution ──────────────────────────────────────────────
+  epic-4: backlog
+  4-1-upgrade-engine-and-candidate-selection: backlog
+  4-2-inline-upgrade-card-on-avoid-verdict: backlog
+  4-3-maybe-soft-upgrade-hint: backlog
+  epic-4-retrospective: optional
+
+  # ── Epic 5: Trap Zone Mode ──────────────────────────────────────────────────
+  epic-5: backlog
+  5-1-trap-zone-detection-and-radius-expansion: backlog
+  5-2-trap-zone-screen-states: backlog
+  5-3-trap-zone-dismiss-and-cooldown: backlog
+  epic-5-retrospective: optional
+
+  # ── Epic 6: Cache & Offline Resilience ─────────────────────────────────────
+  epic-6: backlog
+  6-1-write-through-cache-and-session-boundary: backlog
+  6-2-staleness-indicator-and-degraded-banner: backlog
+  6-3-cold-start-without-internet: backlog
+  6-4-unknown-pins-and-partial-failure: backlog
+  epic-6-retrospective: optional
+
+  # ── Epic 7: Accessible & Compliant ─────────────────────────────────────────
+  epic-7: backlog
+  7-1-location-privacy-and-api-compliance: backlog
+  7-2-accessibility-completeness-pass: backlog
+  epic-7-retrospective: optional

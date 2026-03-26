@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>touristTrap — UX Design Directions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Roboto', sans-serif; background: #F1F5F9; color: #111827; }
+
+  /* Layout */
+  .page-header { background: #111827; color: white; padding: 32px 40px; }
+  .page-header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .page-header p { margin-top: 6px; font-size: 14px; color: #9CA3AF; }
+  .page-header .tokens { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .token { display: flex; align-items: center; gap: 6px; background: #1F2937; border-radius: 6px; padding: 4px 10px; font-size: 12px; }
+  .token-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  .directions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 32px; padding: 40px; max-width: 1600px; margin: 0 auto; }
+  .direction-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04); }
+  .direction-label { padding: 16px 20px 12px; border-bottom: 1px solid #F3F4F6; }
+  .direction-label h2 { font-size: 14px; font-weight: 700; color: #111827; letter-spacing: 0.3px; }
+  .direction-label p { font-size: 12px; color: #6B7280; margin-top: 3px; }
+  .direction-label .tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; margin-top: 6px; background: #F3F4F6; color: #374151; letter-spacing: 0.3px; text-transform: uppercase; }
+  .phone-frame { padding: 20px; background: #F8FAFC; display: flex; justify-content: center; }
+
+  /* Phone shell */
+  .phone { width: 320px; border-radius: 32px; background: #FAFAFA; overflow: hidden; box-shadow: 0 0 0 2px #E2E8F0, 0 8px 24px rgba(0,0,0,0.12); position: relative; }
+  .map-bg { height: 260px; background: linear-gradient(160deg, #E8F0E8 0%, #D4E4D4 40%, #C8D8C8 100%); position: relative; overflow: hidden; }
+  .map-grid { position: absolute; inset: 0; opacity: 0.3; background-image: repeating-linear-gradient(0deg, #9CA3AF 0, #9CA3AF 1px, transparent 1, transparent 40px), repeating-linear-gradient(90deg, #9CA3AF 0, #9CA3AF 1px, transparent 1, transparent 40px); }
+  .map-road-h { position: absolute; background: #FFF; height: 6px; border-radius: 3px; }
+  .map-road-v { position: absolute; background: #FFF; width: 6px; border-radius: 3px; }
+
+  /* Pins */
+  .pin { position: absolute; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .pin-dot { width: 28px; height: 28px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: white; }
+  .pin-dot.go { background: #22C55E; }
+  .pin-dot.maybe { background: #EAB308; color: #111827; }
+  .pin-dot.avoid { background: rgba(239,68,68,0.5); border-color: rgba(255,255,255,0.8); }
+  .pin-dot.unknown { background: #6B7280; }
+  .pin-dot.selected { box-shadow: 0 0 0 4px rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.3); }
+  .pin-label { font-size: 9px; font-weight: 700; margin-top: 2px; color: #111827; background: white; padding: 1px 4px; border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); white-space: nowrap; }
+
+  /* Bottom sheet */
+  .bottom-sheet { background: white; border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); }
+  .sheet-handle { width: 36px; height: 4px; background: #E5E7EB; border-radius: 2px; margin: 10px auto 0; }
+
+  /* Colors */
+  .c-go { color: #22C55E; }
+  .c-maybe { color: #D97706; }
+  .c-avoid { color: #EF4444; }
+  .c-unknown { color: #6B7280; }
+  .bg-go { background: #22C55E; }
+  .bg-maybe { background: #EAB308; }
+  .bg-avoid { background: #EF4444; }
+  .bg-unknown { background: #6B7280; }
+
+  /* Shared text */
+  .place-name { font-size: 15px; font-weight: 600; color: #111827; }
+  .meta { font-size: 12px; color: #6B7280; }
+  .reason { font-size: 13px; color: #374151; line-height: 1.5; }
+  .reason-bullet { font-size: 13px; color: #374151; line-height: 1.6; padding-left: 14px; position: relative; }
+  .reason-bullet::before { content: '·'; position: absolute; left: 0; color: #9CA3AF; }
+
+  /* Buttons */
+  .btn-primary { display: block; width: 100%; padding: 13px; border-radius: 12px; font-size: 15px; font-weight: 600; text-align: center; border: none; cursor: pointer; }
+  .btn-go { background: #22C55E; color: white; }
+  .btn-avoid { background: #111827; color: white; }
+  .btn-upgrade { background: #F0FDF4; color: #15803D; border: 1px solid #BBF7D0; }
+  .btn-escape { background: #111827; color: white; }
+  .btn-secondary { display: block; width: 100%; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 500; text-align: center; border: 1px solid #E5E7EB; color: #6B7280; cursor: pointer; background: white; }
+
+  /* Verdict badges */
+  .verdict-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; font-weight: 700; }
+  .verdict-badge.large { font-size: 28px; padding: 8px 16px; }
+  .verdict-badge.medium { font-size: 20px; padding: 6px 12px; }
+  .verdict-badge.small { font-size: 14px; padding: 4px 10px; }
+  .verdict-icon { font-size: 0.8em; }
+
+  /* Divider */
+  .divider { height: 1px; background: #F3F4F6; margin: 0; }
+
+  /* Upgrade strip */
+  .upgrade-strip { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #F0FDF4; border-top: 1px solid #DCFCE7; }
+  .upgrade-dot { width: 24px; height: 24px; border-radius: 50%; background: #22C55E; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: white; }
+  .upgrade-info { flex: 1; }
+  .upgrade-name { font-size: 13px; font-weight: 600; color: #111827; }
+  .upgrade-delta { font-size: 12px; color: #15803D; font-weight: 600; margin-top: 1px; }
+  .upgrade-cta { font-size: 12px; font-weight: 700; color: #15803D; white-space: nowrap; }
+
+  /* Trap Zone */
+  .trap-zone-sheet { background: #111827; border-radius: 20px 20px 0 0; }
+  .trap-zone-handle { width: 36px; height: 4px; background: #374151; border-radius: 2px; margin: 10px auto 0; }
+
+  /* Score badge */
+  .score-badge { display: inline-flex; align-items: baseline; gap: 3px; }
+  .score-num { font-size: 22px; font-weight: 700; }
+  .score-denom { font-size: 12px; color: #9CA3AF; font-weight: 500; }
+  .score-label { font-size: 11px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Staleness */
+  .stale-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #FEF3C7; color: #92400E; }
+
+  /* Degraded banner */
+  .degraded-banner { background: #FEF3C7; padding: 8px 16px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: #92400E; }
+
+  /* Description panel */
+  .desc-panel { padding: 16px 20px; border-top: 1px solid #F3F4F6; background: #FAFAFA; }
+  .desc-panel h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #9CA3AF; margin-bottom: 8px; }
+  .desc-list { list-style: none; }
+  .desc-list li { font-size: 12px; color: #374151; padding: 3px 0; padding-left: 14px; position: relative; }
+  .desc-list li::before { content: '✓'; position: absolute; left: 0; color: #22C55E; font-size: 10px; font-weight: 700; top: 4px; }
+  .desc-list li.rule::before { content: '→'; color: #6B7280; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>touristTrap — Design Direction Exploration</h1>
+  <p>5 visual directions for the Place Card & verdict surface. All use established tokens. Select what resonates.</p>
+  <div class="tokens">
+    <div class="token"><div class="token-dot" style="background:#22C55E"></div> GO #22C55E</div>
+    <div class="token"><div class="token-dot" style="background:#EAB308"></div> MAYBE #EAB308</div>
+    <div class="token"><div class="token-dot" style="background:#EF4444"></div> AVOID #EF4444</div>
+    <div class="token"><div class="token-dot" style="background:#6B7280"></div> UNKNOWN #6B7280</div>
+    <div class="token"><div class="token-dot" style="background:#FAFAFA;border:1px solid #374151"></div> BG #FAFAFA</div>
+    <div class="token"><div class="token-dot" style="background:#111827"></div> Text #111827</div>
+  </div>
+</div>
+
+<div class="directions-grid">
+
+  <!-- ===== DIRECTION A: BOLD VERDICT ===== -->
+  <div class="direction-card">
+    <div class="direction-label">
+      <h2>Direction A — Bold Verdict</h2>
+      <p>Verdict badge fills the card header in full verdict color. Maximum color impact. White text on color field.</p>
+      <span class="tag">High visual impact</span>
+    </div>
+    <div class="phone-frame">
+      <div class="phone">
+        <!-- Map -->
+        <div class="map-bg">
+          <div class="map-grid"></div>
+          <div class="map-road-h" style="top:80px;left:0;right:0;opacity:0.6"></div>
+          <div class="map-road-h" style="top:160px;left:0;right:0;opacity:0.6"></div>
+          <div class="map-road-v" style="left:90px;top:0;bottom:0;opacity:0.6"></div>
+          <div class="map-road-v" style="left:200px;top:0;bottom:0;opacity:0.6"></div>
+          <div class="pin" style="top:55px;left:60px">
+            <div class="pin-dot go">G</div>
+            <div class="pin-label">GO</div>
+          </div>
+          <div class="pin" style="top:120px;left:150px">
+            <div class="pin-dot maybe selected">M</div>
+            <div class="pin-label" style="background:#EAB308;color:#111827">MAYBE</div>
+          </div>
+          <div class="pin" style="top:70px;left:220px">
+            <div class="pin-dot avoid">A</div>
+          </div>
+          <div class="pin" style="top:170px;left:50px">
+            <div class="pin-dot go">G</div>
+          </div>
+          <div class="pin" style="top:180px;left:260px">
+            <div class="pin-dot unknown">?</div>
+          </div>
+        </div>
+        <!-- Sheet -->
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <!-- Verdict header block -->
+          <div class="bg-maybe" style="padding:14px 16px 12px;margin-top:10px">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div class="verdict-badge large bg-maybe" style="background:transparent;color:#111827;padding:0;font-size:30px;font-weight:800">
+                ⚠ MAYBE
+              </div>
+              <div style="text-align:right">
+                <div class="score-num" style="font-size:20px;font-weight:700;color:#111827">4.8</div>
+                <div class="score-label" style="color:#6B4B00">trap score</div>
+              </div>
+            </div>
+            <div style="font-size:11px;font-weight:600;color:#78350F;margin-top:4px">Right now · 420m away</div>
+          </div>
+          <div style="padding:12px 16px 6px">
+            <div class="place-name">La Bella Vista</div>
+          </div>
+          <div style="padding:4px 16px 12px">
+            <div class="reason-bullet">Solid option — not a destination</div>
+            <div class="reason-bullet" style="margin-top:4px">Moderate tourist footprint on weekends</div>
+          </div>
+          <div class="divider"></div>
+          <div style="padding:12px 16px">
+            <div style="font-size:12px;color:#6B7280;margin-bottom:8px">A better option nearby →</div>
+            <div class="upgrade-strip" style="border-radius:10px;border:1px solid #DCFCE7">
+              <div class="upgrade-dot">G</div>
+              <div class="upgrade-info">
+                <div class="upgrade-name">Trattoria Locale</div>
+                <div class="upgrade-delta">68% less touristy · 350m</div>
+              </div>
+              <div class="upgrade-cta">Go →</div>
+            </div>
+          </div>
+          <div style="padding:0 16px 20px">
+            <button class="btn-primary btn-avoid">Navigate here</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc-panel">
+      <h3>Key characteristics</h3>
+      <ul class="desc-list">
+        <li>Verdict color bleeds into header — maximum presence</li>
+        <li>Score visible in header alongside verdict</li>
+        <li>Place name below the verdict block</li>
+        <li class="rule">Works best for GO (green) — amber at header scale may be heavy outdoors</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== DIRECTION B: CLEAN CARD ===== -->
+  <div class="direction-card">
+    <div class="direction-label">
+      <h2>Direction B — Clean Card</h2>
+      <p>White card. Verdict badge as a compact pill on the left. Place name leads. Minimal color surface area.</p>
+      <span class="tag">Minimal color</span>
+    </div>
+    <div class="phone-frame">
+      <div class="phone">
+        <div class="map-bg">
+          <div class="map-grid"></div>
+          <div class="map-road-h" style="top:80px;left:0;right:0;opacity:0.6"></div>
+          <div class="map-road-h" style="top:160px;left:0;right:0;opacity:0.6"></div>
+          <div class="map-road-v" style="left:90px;top:0;bottom:0;opacity:0.6"></div>
+          <div class="map-road-v" style="left:200px;top:0;bottom:0;opacity:0.6"></div>
+          <div class="pin" style="top:55px;left:60px"><div class="pin-dot go selected">G</div><div class="pin-label" style="background:#22C55E;color:white">GO</div></div>
+          <div class="pin" style="top:120px;left:150px"><div class="pin-dot maybe">M</div></div>
+          <div class="pin" style="top:70px;left:220px"><div class="pin-dot avoid">A</div></div>
+          <div class="pin" style="top:170px;left:50px"><div class="pin-dot go">G</div></div>
+          <div class="pin" style="top:180px;left:260px"><div class="pin-dot unknown">?</div></div>
+        </div>
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div style="padding:14px 16px 12px;display:flex;align-items:flex-start;justify-content:space-between;margin-top:8px">
+            <div style="flex:1">
+              <div class="place-name" style="font-size:18px;font-weight:700">Osteria del Porto</div>
+              <div class="meta" style="margin-top:3px">420m away · Right now</div>
+            </div>
+            <div class="verdict-badge medium bg-go" style="color:white;border-radius:8px;font-size:16px;flex-shrink:0">
+              ✓ GO
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="padding:12px 16px">
+            <div class="reason-bullet">Locals outnumber tourists 3:1</div>
+            <div class="reason-bullet" style="margin-top:6px">Price matches the quality — no inflation</div>
+          </div>
+          <div class="divider"></div>
+          <div style="padding:8px 16px;display:flex;align-items:center;justify-content:space-between">
+            <div class="score-badge">
+              <span class="score-num c-go">2.1</span>
+              <span class="score-denom">/10</span>
+            </div>
+            <span style="font-size:12px;color:#6B7280">trap score</span>
+            <span style="font-size:12px;color:#22C55E;font-weight:600">Low signal →</span>
+          </div>
+          <div style="padding:4px 16px 20px">
+            <button class="btn-primary btn-go">Navigate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc-panel">
+      <h3>Key characteristics</h3>
+      <ul class="desc-list">
+        <li>Place name is the visual lead — verdict is a compact badge</li>
+        <li>Verdict badge top-right — always visible, not dominant</li>
+        <li>Score shown inline with visible value</li>
+        <li class="rule">Cleaner on amber/MAYBE — badge is small, not a large surface</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== DIRECTION C: VERDICT STACK ===== -->
+  <div class="direction-card">
+    <div class="direction-label">
+      <h2>Direction C — Verdict Stack</h2>
+      <p>Verdict badge centered and large. Everything stacked: badge → place name → reasons → CTA. Maximum hierarchy clarity.</p>
+      <span class="tag">Hierarchy first</span>
+    </div>
+    <div class="phone-frame">
+      <div class="phone">
+        <div class="map-bg">
+          <div class="map-grid"></div>
+          <div class="map-road-h" style="top:80px;left:0;right:0;opacity:0.6"></div>
+          <div class="map-road-v" style="left:150px;top:0;bottom:0;opacity:0.6"></div>
+          <div class="pin" style="top:50px;left:40px"><div class="pin-dot avoid">A</div></div>
+          <div class="pin" style="top:100px;left:100px"><div class="pin-dot avoid selected">A</div><div class="pin-label" style="background:rgba(239,68,68,0.8);color:white">AVOID</div></div>
+          <div class="pin" style="top:60px;left:200px"><div class="pin-dot go">G</div><div class="pin-label" style="background:#22C55E;color:white">GO</div></div>
+          <div class="pin" style="top:170px;left:60px"><div class="pin-dot unknown">?</div></div>
+          <div class="pin" style="top:160px;left:220px"><div class="pin-dot maybe">M</div></div>
+        </div>
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div style="padding:16px 16px 8px;text-align:center;margin-top:6px">
+            <div class="verdict-badge large bg-avoid" style="color:white;border-radius:12px;display:inline-flex;font-size:26px">
+              ✕ AVOID
+            </div>
+            <div class="place-name" style="margin-top:10px;font-size:16px">Ristorante Panorama</div>
+            <div class="meta" style="margin-top:2px">280m away · Friday evening</div>
+          </div>
+          <div class="divider" style="margin-top:8px"></div>
+          <div style="padding:12px 16px">
+            <div class="reason-bullet">Heavy tourist volume — reviews confirm crowds</div>
+            <div class="reason-bullet" style="margin-top:6px">Price premium with no local repeat visitors</div>
+          </div>
+          <div class="divider"></div>
+          <!-- Upgrade inline -->
+          <div style="padding:10px 16px">
+            <div class="upgrade-strip" style="border-radius:10px;border:1px solid #DCFCE7">
+              <div class="upgrade-dot">G</div>
+              <div class="upgrade-info">
+                <div class="upgrade-name">Dal Pescatore</div>
+                <div class="upgrade-delta">73% less touristy · 420m</div>
+              </div>
+              <div class="upgrade-cta">Go →</div>
+            </div>
+          </div>
+          <div style="padding:0 16px 20px">
+            <button class="btn-primary btn-avoid">Take me to the upgrade</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc-panel">
+      <h3>Key characteristics</h3>
+      <ul class="desc-list">
+        <li>Centered layout — verdict is the axis everything aligns to</li>
+        <li>Upgrade strip appears immediately below reasons (no scroll)</li>
+        <li>CTA label reflects the upgrade action, not just "Navigate"</li>
+        <li class="rule">Strongest for AVOID — the centered AVOID badge has maximum impact</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== DIRECTION D: TRAP ZONE ===== -->
+  <div class="direction-card">
+    <div class="direction-label">
+      <h2>Direction D — Trap Zone Screen</h2>
+      <p>Dark full-surface treatment. Self-contained layout designed for screenshots. State 2: escape route visible.</p>
+      <span class="tag">Core experience moment</span>
+    </div>
+    <div class="phone-frame">
+      <div class="phone">
+        <div class="map-bg" style="height:160px">
+          <div class="map-grid"></div>
+          <div class="map-road-h" style="top:60px;left:0;right:0;opacity:0.4"></div>
+          <div class="map-road-v" style="left:120px;top:0;bottom:0;opacity:0.4"></div>
+          <div class="pin" style="top:20px;left:40px"><div class="pin-dot avoid">A</div></div>
+          <div class="pin" style="top:40px;left:110px"><div class="pin-dot avoid">A</div></div>
+          <div class="pin" style="top:25px;left:190px"><div class="pin-dot avoid">A</div></div>
+          <div class="pin" style="top:80px;left:70px"><div class="pin-dot avoid">A</div></div>
+          <div class="pin" style="top:95px;left:220px"><div class="pin-dot maybe">M</div></div>
+          <div class="pin" style="top:100px;left:150px"><div class="pin-dot avoid">A</div></div>
+          <!-- Trap zone overlay -->
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center">
+            <div style="background:#111827;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:700;color:#EF4444;letter-spacing:0.3px">
+              ⚠ TRAP ZONE DETECTED
+            </div>
+          </div>
+        </div>
+        <!-- Dark trap zone sheet -->
+        <div class="trap-zone-sheet">
+          <div class="trap-zone-handle"></div>
+          <div style="padding:16px 20px 20px">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6B7280;margin-bottom:8px">Trap Zone · State 2</div>
+            <div style="font-size:22px;font-weight:800;color:white;line-height:1.2">Every place nearby<br>is overrated.</div>
+            <div style="font-size:14px;color:#9CA3AF;margin-top:8px;line-height:1.5">Not one GO within 800m. We found an escape route 1.2km out.</div>
+            <div style="margin-top:16px;background:#1F2937;border-radius:12px;padding:12px">
+              <div style="font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Escape Route</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="upgrade-dot" style="width:32px;height:32px;font-size:12px">G</div>
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:white">Locanda dei Sapori</div>
+                  <div style="font-size:12px;color:#22C55E;font-weight:600;margin-top:2px">1.2km · Trap score 1.8</div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-primary" style="margin-top:12px;background:#22C55E;color:white">Navigate to escape route</button>
+            <button class="btn-secondary" style="margin-top:8px;background:transparent;border-color:#374151;color:#6B7280">I'll survive here</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc-panel">
+      <h3>Key characteristics</h3>
+      <ul class="desc-list">
+        <li>Dark surface creates a distinct emotional register</li>
+        <li>Escape route appears immediately — no search required</li>
+        <li>Dismiss action uses dry copy ("I'll survive here")</li>
+        <li class="rule">Designed to be screenshot-friendly — self-contained frame</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== DIRECTION E: DEGRADED STATE ===== -->
+  <div class="direction-card">
+    <div class="direction-label">
+      <h2>Direction E — Degraded & Staleness</h2>
+      <p>Cached verdict with staleness indicator. Degraded mode banner. UNKNOWN grey pin behavior.</p>
+      <span class="tag">Honest system states</span>
+    </div>
+    <div class="phone-frame">
+      <div class="phone">
+        <!-- Degraded banner above map -->
+        <div class="degraded-banner">
+          <span>⚡</span>
+          <span>Offline — showing cached verdicts</span>
+        </div>
+        <div class="map-bg" style="height:220px">
+          <div class="map-grid"></div>
+          <div class="map-road-h" style="top:80px;left:0;right:0;opacity:0.6"></div>
+          <div class="map-road-v" style="left:160px;top:0;bottom:0;opacity:0.6"></div>
+          <div class="pin" style="top:40px;left:50px"><div class="pin-dot go" style="opacity:0.7">G</div></div>
+          <div class="pin" style="top:90px;left:100px"><div class="pin-dot maybe selected" style="opacity:0.7">M</div><div class="pin-label" style="background:#EAB308;color:#111827">MAYBE</div></div>
+          <div class="pin" style="top:50px;left:210px"><div class="pin-dot unknown">?</div></div>
+          <div class="pin" style="top:140px;left:60px"><div class="pin-dot unknown">?</div></div>
+          <div class="pin" style="top:160px;left:200px"><div class="pin-dot unknown">?</div></div>
+        </div>
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div style="padding:14px 16px 8px;display:flex;align-items:flex-start;justify-content:space-between;margin-top:6px">
+            <div style="flex:1">
+              <div class="place-name">Caffè Centrale</div>
+              <div class="meta" style="margin-top:3px">520m away</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+              <div class="verdict-badge medium bg-maybe" style="color:#111827;font-size:15px">⚠ MAYBE</div>
+              <div class="stale-tag">Cached 2h ago</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="padding:10px 16px">
+            <div class="reason-bullet" style="color:#9CA3AF">Moderate tourist presence (cached)</div>
+            <div class="reason-bullet" style="margin-top:5px;color:#9CA3AF">Average pricing for the area (cached)</div>
+          </div>
+          <div class="divider"></div>
+          <div style="padding:10px 16px;display:flex;align-items:center;gap:8px">
+            <div style="width:8px;height:8px;border-radius:50%;background:#6B7280;flex-shrink:0"></div>
+            <div style="font-size:12px;color:#6B7280">Verdict from 2h ago — may have changed</div>
+          </div>
+          <div style="padding:4px 16px 20px">
+            <button class="btn-secondary">Navigate anyway</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc-panel">
+      <h3>Key characteristics</h3>
+      <ul class="desc-list">
+        <li>Degraded banner anchored above map — always visible</li>
+        <li>UNKNOWN pins replace uncached places — no fabricated verdicts</li>
+        <li>Staleness tag appears next to badge — transparent about age</li>
+        <li class="rule">Reasons muted in color — signals they are cached, not live</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== DIRECTION F: CONFIDENCE & UNKNOWN ===== -->
+  <div class="direction-card">
+    <div class="direction-label">
+      <h2>Direction F — UNKNOWN & Confidence</h2>
+      <p>UNKNOWN state: neutral, minimal, non-alarming. Confidence indicator on a strong GO verdict.</p>
+      <span class="tag">Edge states</span>
+    </div>
+    <div class="phone-frame">
+      <div class="phone">
+        <div class="map-bg">
+          <div class="map-grid"></div>
+          <div class="map-road-h" style="top:100px;left:0;right:0;opacity:0.6"></div>
+          <div class="map-road-v" style="left:130px;top:0;bottom:0;opacity:0.6"></div>
+          <div class="pin" style="top:50px;left:50px"><div class="pin-dot unknown selected">?</div><div class="pin-label">UNKNOWN</div></div>
+          <div class="pin" style="top:130px;left:80px"><div class="pin-dot go">G</div></div>
+          <div class="pin" style="top:60px;left:180px"><div class="pin-dot avoid">A</div></div>
+          <div class="pin" style="top:160px;left:210px"><div class="pin-dot unknown">?</div></div>
+        </div>
+        <!-- Two states shown split -->
+        <!-- UNKNOWN state -->
+        <div class="bottom-sheet">
+          <div class="sheet-handle"></div>
+          <div style="padding:14px 16px 12px;display:flex;align-items:center;gap:12px;margin-top:6px">
+            <div class="verdict-badge medium bg-unknown" style="color:white;font-size:15px;flex-shrink:0">? UNKNOWN</div>
+            <div>
+              <div class="place-name" style="font-size:15px">Unnamed Trattoria</div>
+              <div class="meta" style="margin-top:2px">180m away</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="padding:12px 16px">
+            <div style="font-size:13px;color:#6B7280;line-height:1.5">Not enough signal to make a call. Too few reviews to trust the data.</div>
+          </div>
+          <div class="divider"></div>
+          <!-- GO with confidence, shown below -->
+          <div style="padding:12px 16px;display:flex;align-items:flex-start;justify-content:space-between">
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#9CA3AF;margin-bottom:6px">Strong signal nearby</div>
+              <div class="place-name" style="font-size:14px">Trattoria dei Fiori</div>
+              <div class="meta" style="margin-top:2px">350m</div>
+            </div>
+            <div style="text-align:right">
+              <div class="verdict-badge small bg-go" style="color:white">✓ GO</div>
+              <div style="font-size:10px;color:#22C55E;font-weight:600;margin-top:4px">HIGH CONFIDENCE</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="padding:4px 16px 20px">
+            <button class="btn-primary btn-go" style="font-size:14px">See GO place instead</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desc-panel">
+      <h3>Key characteristics</h3>
+      <ul class="desc-list">
+        <li>UNKNOWN badge grey, low visual weight — not alarming</li>
+        <li>No reasons shown — honest about insufficient signal</li>
+        <li>No primary CTA on UNKNOWN — non-actionable state</li>
+        <li>Confidence indicator as secondary label ("HIGH CONFIDENCE")</li>
+        <li class="rule">UNKNOWN card surfaces nearby GO — no dead end</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<div style="padding:24px 40px;text-align:center;color:#9CA3AF;font-size:13px">
+  touristTrap UX Design Directions · 2026-03-26 · All directions use established design tokens
+</div>
+
+</body>
+</html>
